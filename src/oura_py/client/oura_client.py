@@ -7,7 +7,9 @@ from typing import Any
 from oura_py.auth.types import OAuthToken, TokenUpdater
 from oura_py.client.request_manager import RequestManager
 from oura_py.constants import (
+    DEFAULT_TIMEOUT,
     DOC_ID_ERR_MSG,
+    MAX_RETRIES,
     WEBHOOK_DATA_TYPES,
     WEBHOOK_PATH,
     WebhookDataType,
@@ -22,6 +24,11 @@ class OuraClient:
     The consuming application owns OAuth authorization and token persistence.
     Supply a complete OAuth token; ``token_updater`` is called by the request
     layer when a refreshed token is obtained.
+
+    Requests time out after ``timeout`` seconds. Rate-limited (429) and
+    transient gateway (502/503/504) responses are retried up to
+    ``max_retries`` times with exponential backoff, honoring the server's
+    ``Retry-After`` guidance when present.
     """
 
     def __init__(
@@ -31,6 +38,8 @@ class OuraClient:
         client_secret: str | None = None,
         token_updater: TokenUpdater | None = None,
         ssl_verify: bool = True,
+        timeout: float = DEFAULT_TIMEOUT,
+        max_retries: int = MAX_RETRIES,
     ):
         """
         Initialize an authenticated Oura API client.
@@ -45,6 +54,8 @@ class OuraClient:
             token=token,
             token_updater=token_updater,
             ssl_verify=ssl_verify,
+            timeout=timeout,
+            max_retries=max_retries,
         )
         self._client_id = client_id
         self._client_secret = client_secret

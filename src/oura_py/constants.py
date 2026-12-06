@@ -23,6 +23,18 @@ SCOPE = (
 
 DOC_ID_ERR_MSG = "document_id and next_token cannot be used together"
 
+# HTTP resilience settings.
+DEFAULT_TIMEOUT = 30.0  # seconds; applied to both connect and read phases
+MAX_RETRIES = 3  # additional attempts after the first one fails
+RETRY_BACKOFF_BASE = 0.5  # seconds; exponential backoff base
+RETRY_BACKOFF_CAP = 30.0  # seconds; upper bound for any single wait
+# Statuses retried for every request method (rate limiting).
+RETRY_STATUS_CODES = frozenset({429})
+# Gateway statuses retried only for idempotent methods, so a retried POST
+# cannot accidentally create duplicate resources.
+RETRY_GATEWAY_STATUS_CODES = frozenset({502, 503, 504})
+IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE", "HEAD"})
+
 
 class WebhookDataType(str, Enum):
     """Data types accepted by Oura webhook subscriptions."""
