@@ -11,7 +11,7 @@ from oura_py.constants import (
     DOC_ID_ERR_MSG,
     MAX_RETRIES,
     WEBHOOK_DATA_TYPES,
-    WEBHOOK_PATH,
+    WEBHOOK_URL,
     WebhookDataType,
 )
 from oura_py.data import models
@@ -155,12 +155,12 @@ class OuraClient:
     ) -> OuraResponse[models.WebhookSubscription]:
         """List the application's webhook subscriptions."""
         result = self._manager.get(
-            endpoint=WEBHOOK_PATH, headers=self._webhook_headers()
+            endpoint=WEBHOOK_URL, headers=self._webhook_headers()
         )
         return OuraResponse(
             data=result.data.get("data", []),
             model_type=models.WebhookSubscription,
-            metadata={"endpoint": WEBHOOK_PATH},
+            metadata={"endpoint": WEBHOOK_URL},
         )
 
     def get_webhook_subscription(
@@ -168,12 +168,12 @@ class OuraClient:
     ) -> OuraResponse[models.WebhookSubscription]:
         """Get one webhook subscription by ID."""
         result = self._manager.get(
-            f"{WEBHOOK_PATH}/{subscription_id}", headers=self._webhook_headers()
+            f"{WEBHOOK_URL}/{subscription_id}", headers=self._webhook_headers()
         )
         return OuraResponse(
             data=result.data,
             model_type=models.WebhookSubscription,
-            metadata={"endpoint": f"{WEBHOOK_PATH}/{subscription_id}"},
+            metadata={"endpoint": f"{WEBHOOK_URL}/{subscription_id}"},
         )
 
     def create_webhook_subscription(
@@ -189,12 +189,12 @@ class OuraClient:
         if data_type not in WEBHOOK_DATA_TYPES:
             raise ValueError(f"Invalid webhook data type: {data_type!r}")
         result = self._manager.post(
-            endpoint=WEBHOOK_PATH, data=payload, headers=self._webhook_headers()
+            endpoint=WEBHOOK_URL, data=payload, headers=self._webhook_headers()
         )
         return OuraResponse(
             data=result.data,
             model_type=models.WebhookSubscription,
-            metadata={"endpoint": WEBHOOK_PATH, "data": payload},
+            metadata={"endpoint": WEBHOOK_URL, "data": payload},
         )
 
     def update_webhook_subscription(
@@ -202,14 +202,14 @@ class OuraClient:
     ) -> OuraResponse[models.WebhookSubscription]:
         """Update a webhook subscription."""
         result = self._manager.put(
-            f"{WEBHOOK_PATH}/{subscription_id}",
+            f"{WEBHOOK_URL}/{subscription_id}",
             data=data,
             headers=self._webhook_headers(),
         )
         return OuraResponse(
             data=result.data,
             model_type=models.WebhookSubscription,
-            metadata={"endpoint": f"{WEBHOOK_PATH}/{subscription_id}", "data": data},
+            metadata={"endpoint": f"{WEBHOOK_URL}/{subscription_id}", "data": data},
         )
 
     def renew_webhook_subscription(
@@ -217,19 +217,19 @@ class OuraClient:
     ) -> OuraResponse[models.WebhookSubscription]:
         """Renew a webhook subscription."""
         result = self._manager.put(
-            endpoint=f"{WEBHOOK_PATH}/renew/{subscription_id}",
+            endpoint=f"{WEBHOOK_URL}/renew/{subscription_id}",
             headers=self._webhook_headers(),
         )
         return OuraResponse(
             data=result.data,
             model_type=models.WebhookSubscription,
-            metadata={"endpoint": f"{WEBHOOK_PATH}/renew/{subscription_id}"},
+            metadata={"endpoint": f"{WEBHOOK_URL}/renew/{subscription_id}"},
         )
 
     def delete_webhook_subscription(self, subscription_id: str) -> None:
         """Delete a webhook subscription."""
         self._manager.delete(
-            endpoint=f"{WEBHOOK_PATH}/{subscription_id}",
+            endpoint=f"{WEBHOOK_URL}/{subscription_id}",
             headers=self._webhook_headers(),
         )
 

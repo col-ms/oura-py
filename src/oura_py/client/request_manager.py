@@ -1,6 +1,7 @@
 import logging
 import time
 from typing import cast
+from urllib.parse import urljoin
 
 import requests
 from requests_oauthlib import OAuth2Session
@@ -44,7 +45,6 @@ class RequestManager:
     ) -> None:
         """Manage authenticated HTTP requests to the Oura API."""
         self._url = f"{BASE_URL}/{VERSION}/{PATH}"
-        self._version_url = f"{BASE_URL}/{VERSION}"
         self._client_id = client_id
         self._client_secret = client_secret
         self._ssl_verify = ssl_verify
@@ -123,12 +123,13 @@ class RequestManager:
         Requests time out after ``self._timeout`` seconds. Rate-limited
         (429) responses are retried with exponential backoff, and gateway
         errors (502/503/504) are retried for idempotent methods only.
+
+        ``endpoint`` may be a bare path relative to the usercollection
+        endpoint (e.g. ``"daily_activity"``) or an absolute URL, which is
+        passed through unchanged so version-root endpoints such as webhooks
+        need no special-casing here.
         """
-        url = (
-            f"{self._version_url}/{endpoint[3:]}"
-            if endpoint.startswith("../")
-            else f"{self._url}/{endpoint}"
-        )
+        url = urljoin(f"{self._url}/", endpoint)
         attempts = self._max_retries + 1
         response: requests.Response | None = None
 

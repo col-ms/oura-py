@@ -4,6 +4,7 @@ import pytest
 import requests
 
 from oura_py.client.request_manager import RequestManager
+from oura_py.constants import WEBHOOK_URL
 from oura_py.data.exceptions import OuraPyException
 
 
@@ -95,3 +96,26 @@ def test_list_response_is_wrapped_for_result_model(manager):
 
         result = manager.get("test_endpoint")
         assert result.data == {"data": [{"id": "subscription-1"}]}
+
+
+def test_relative_endpoint_joins_usercollection_base(manager):
+    with patch.object(manager._session, "request") as mock_request:
+        mock_response = Mock(status_code=200, reason="OK")
+        mock_response.json.return_value = {"data": []}
+        mock_request.return_value = mock_response
+
+        manager.get("daily_activity")
+        assert (
+            mock_request.call_args.kwargs["url"]
+            == "https://api.ouraring.com/v2/usercollection/daily_activity"
+        )
+
+
+def test_absolute_endpoint_passes_through_unchanged(manager):
+    with patch.object(manager._session, "request") as mock_request:
+        mock_response = Mock(status_code=200, reason="OK")
+        mock_response.json.return_value = {"data": []}
+        mock_request.return_value = mock_response
+
+        manager.get(WEBHOOK_URL)
+        assert mock_request.call_args.kwargs["url"] == WEBHOOK_URL

@@ -3,9 +3,11 @@ from enum import Enum
 BASE_URL = "https://api.ouraring.com"
 VERSION = "v2"
 PATH = "usercollection"
-WEBHOOK_PATH = "../webhook/subscription"
 AUTHORIZE_URL = "https://cloud.ouraring.com/oauth/authorize"
 TOKEN_URL = f"{BASE_URL}/oauth/token"
+# Webhooks live under the version root, not the usercollection path.
+# RequestManager passes this absolute URL through unchanged.
+WEBHOOK_URL = f"{BASE_URL}/{VERSION}/webhook/subscription"
 
 SCOPE = (
     "extapi:email",

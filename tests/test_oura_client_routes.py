@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from oura_py.client.oura_client import OuraClient
-from oura_py.constants import WebhookDataType
+from oura_py.constants import WEBHOOK_URL, WebhookDataType
 from oura_py.data.response import Result
 
 
@@ -101,7 +101,7 @@ def test_heartrate_defaults_to_datetime_parameters():
     assert params["end_datetime"].endswith("Z")
 
 
-def test_webhook_routes_use_version_root():
+def test_webhook_routes_use_absolute_webhook_url():
     client = make_client()
     client._manager.get = Mock(return_value=Result(status_code=200, data={"data": []}))
     client._manager.post = Mock(return_value=Result(status_code=201, data={}))
@@ -122,25 +122,21 @@ def test_webhook_routes_use_version_root():
     client.renew_webhook_subscription("sub-1")
     client.delete_webhook_subscription("sub-1")
 
-    client._manager.get.assert_any_call(
-        endpoint="../webhook/subscription", headers=headers
-    )
-    client._manager.get.assert_any_call(
-        "../webhook/subscription/sub-1", headers=headers
-    )
+    client._manager.get.assert_any_call(endpoint=WEBHOOK_URL, headers=headers)
+    client._manager.get.assert_any_call(f"{WEBHOOK_URL}/sub-1", headers=headers)
     client._manager.post.assert_called_once_with(
-        endpoint="../webhook/subscription",
+        endpoint=WEBHOOK_URL,
         data=data,
         headers=headers,
     )
     client._manager.put.assert_any_call(
-        "../webhook/subscription/sub-1",
+        f"{WEBHOOK_URL}/sub-1",
         data=data,
         headers=headers,
     )
     client._manager.put.assert_any_call(
-        endpoint="../webhook/subscription/renew/sub-1", headers=headers
+        endpoint=f"{WEBHOOK_URL}/renew/sub-1", headers=headers
     )
     client._manager.delete.assert_called_once_with(
-        endpoint="../webhook/subscription/sub-1", headers=headers
+        endpoint=f"{WEBHOOK_URL}/sub-1", headers=headers
     )
