@@ -13,6 +13,8 @@ class OuraModel(BaseModel):
 
 
 class DailyActivityContributors(OuraModel):
+    """Individual scores that contribute to the daily activity score."""
+
     meet_daily_targets: int | None = None
     move_every_hour: int | None = None
     recovery_time: int | None = None
@@ -22,12 +24,16 @@ class DailyActivityContributors(OuraModel):
 
 
 class DailyActivityMET(OuraModel):
+    """MET (metabolic equivalent) measurements sampled at a fixed interval."""
+
     interval: float
     items: list[float | None]
     timestamp: datetime
 
 
 class DailyActivity(OuraModel):
+    """Daily activity summary including steps, calories, and intensity."""
+
     id: str
     active_calories: int
     average_met_minutes: float
@@ -57,6 +63,8 @@ class DailyActivity(OuraModel):
 
 
 class DailyCardiovascularAge(OuraModel):
+    """Estimated cardiovascular age derived from pulse wave velocity."""
+
     id: str
     day: date
     pulse_wave_velocity: float | None = None
@@ -64,6 +72,8 @@ class DailyCardiovascularAge(OuraModel):
 
 
 class ReadinessContributors(OuraModel):
+    """Individual scores that contribute to the readiness score."""
+
     activity_balance: int | None = None
     body_temperature: int | None = None
     hrv_balance: int | None = None
@@ -76,6 +86,8 @@ class ReadinessContributors(OuraModel):
 
 
 class Readiness(OuraModel):
+    """Readiness score with temperature deviation details."""
+
     contributors: ReadinessContributors
     score: int | None = None
     temperature_deviation: float | None = None
@@ -83,18 +95,24 @@ class Readiness(OuraModel):
 
 
 class DailyReadiness(Readiness):
+    """Daily readiness score together with the day it applies to."""
+
     id: str
     day: date
     timestamp: datetime
 
 
 class DailyResilienceContributors(OuraModel):
+    """Components that make up the daily resilience level."""
+
     sleep_recovery: float
     daytime_recovery: float
     stress: float
 
 
 class DailyResilience(OuraModel):
+    """Daily resilience: the ring's capacity to bounce back from stress."""
+
     id: str
     day: date
     contributors: DailyResilienceContributors
@@ -102,6 +120,8 @@ class DailyResilience(OuraModel):
 
 
 class DailySleepContributors(OuraModel):
+    """Individual scores that contribute to the daily sleep score."""
+
     deep_sleep: int
     efficiency: int
     latency: int
@@ -112,6 +132,8 @@ class DailySleepContributors(OuraModel):
 
 
 class DailySleep(OuraModel):
+    """Daily sleep score summary."""
+
     id: str
     contributors: DailySleepContributors
     day: str
@@ -120,10 +142,14 @@ class DailySleep(OuraModel):
 
 
 class Spo2AggregatedValues(OuraModel):
+    """Aggregated blood-oxygen saturation values."""
+
     average: float
 
 
 class DailySpo2(OuraModel):
+    """Daily blood oxygen (SpO2) summary."""
+
     id: str
     breathing_disturbance_index: int | None = None
     day: date
@@ -131,6 +157,8 @@ class DailySpo2(OuraModel):
 
 
 class DailyStress(OuraModel):
+    """Daily stress summary."""
+
     id: str
     day: date
     day_summary: Literal["restored", "normal", "stressful"] | None = None
@@ -139,6 +167,8 @@ class DailyStress(OuraModel):
 
 
 class EnhancedTag(OuraModel):
+    """A user-created tag with an optional comment and time window."""
+
     id: str
     tag_type_code: str | None = None
     start_time: datetime
@@ -150,6 +180,8 @@ class EnhancedTag(OuraModel):
 
 
 class Heartrate(OuraModel):
+    """A heart-rate sample with the context that produced it."""
+
     timestamp: datetime
     timestamp_unix: int
     bpm: int
@@ -157,6 +189,8 @@ class Heartrate(OuraModel):
 
 
 class PersonalInfo(OuraModel):
+    """User profile information."""
+
     id: str
     age: int | None = None
     weight: float | None = None
@@ -166,11 +200,15 @@ class PersonalInfo(OuraModel):
 
 
 class RestModeEpisodes(OuraModel):
+    """A single rest-mode episode within a rest-mode period."""
+
     tags: list[str]
     timestamp: datetime
 
 
 class RestModePeriod(OuraModel):
+    """A period during which rest mode was enabled."""
+
     id: str
     end_day: date | None = None
     end_time: datetime | None = None
@@ -180,6 +218,8 @@ class RestModePeriod(OuraModel):
 
 
 class RingConfiguration(OuraModel):
+    """Hardware configuration of the user's Oura Ring."""
+
     id: str
     color: (
         Literal[
@@ -212,12 +252,16 @@ class RingConfiguration(OuraModel):
 
 
 class GenericMeasureInfo(OuraModel):
+    """A measure sampled repeatedly at a fixed interval."""
+
     interval: float
     items: list[float | None]
     timestamp: datetime
 
 
 class Session(OuraModel):
+    """A meditation or other wellness session."""
+
     id: str
     day: date
     start_datetime: datetime
@@ -230,6 +274,8 @@ class Session(OuraModel):
 
 
 class Sleep(OuraModel):
+    """A night of sleep with stage durations and quality metrics."""
+
     id: str
     average_breath: float | None = None
     average_heart_rate: float | None = None
@@ -273,12 +319,16 @@ class Sleep(OuraModel):
 
 
 class SleepTimeWindow(OuraModel):
+    """An offset window describing a sleep-time recommendation."""
+
     day_tz: int
     end_offset: int
     start_offset: int
 
 
 class SleepTime(OuraModel):
+    """Sleep-time guidance and optimal bedtime recommendations."""
+
     id: str
     day: date
     optimal_bedtime: SleepTimeWindow | None = None
@@ -306,6 +356,8 @@ class SleepTime(OuraModel):
 
 
 class VO2Max(OuraModel):
+    """A daily VO2 max estimate."""
+
     id: str
     day: date
     timestamp: datetime
@@ -313,6 +365,8 @@ class VO2Max(OuraModel):
 
 
 class Workout(OuraModel):
+    """A workout, detected automatically or logged manually."""
+
     id: str
     activity: str
     calories: float | None = None
@@ -326,6 +380,8 @@ class Workout(OuraModel):
 
 
 class RingBatteryLevel(OuraModel):
+    """A battery-level sample for the user's Oura Ring."""
+
     timestamp: datetime
     timestamp_unix: int
     charging: bool | None = None
@@ -334,6 +390,8 @@ class RingBatteryLevel(OuraModel):
 
 
 class WebhookSubscription(OuraModel):
+    """A webhook subscription for Oura event notifications."""
+
     id: str
     callback_url: str
     event_type: Literal["create", "update", "delete"]

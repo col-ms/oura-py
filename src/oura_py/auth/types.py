@@ -1,3 +1,5 @@
+"""Shared OAuth token types used across the auth and client layers."""
+
 from collections.abc import Callable
 from typing import Required, TypedDict
 

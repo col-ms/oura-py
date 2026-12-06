@@ -1,3 +1,5 @@
+"""Authenticated HTTP transport with timeouts, retries, and error mapping."""
+
 import logging
 import time
 from typing import cast
@@ -33,6 +35,8 @@ from oura_py.data.response import Result
 
 
 class RequestManager:
+    """Authenticated HTTP session with retries, backoff, and error mapping."""
+
     def __init__(
         self,
         client_id: str,

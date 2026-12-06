@@ -1,3 +1,5 @@
+"""API endpoints, scopes, and HTTP resilience defaults for oura-py."""
+
 from enum import Enum
 
 BASE_URL = "https://api.ouraring.com"
