@@ -1,12 +1,13 @@
 name: Dependabot auto-merge
 
 on:
-  workflow_dispatch:
   pull_request_target:
     types:
       - opened
       - synchronize
       - reopened
+
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,12 +15,32 @@ permissions:
 
 jobs:
   dependabot-automerge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Enable auto-merge
+      - name: Enable auto-merge for Dependabot PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge "$PR_URL" --auto --squash
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            gh pr list \
+              --repo "$REPOSITORY" \
+              --state open \
+              --author dependabot[bot] \
+              --limit 100 \
+              --json url \
+              --jq '.[].url' |
+            while read -r url; do
+              echo "Enabling auto-merge for $url"
+              gh pr merge "$url" --repo "$REPOSITORY" --auto --squash
+            done
+          else
+            echo "Enabling auto-merge for $PR_URL"
+            gh pr merge "$PR_URL" --repo "$REPOSITORY" --auto --squash
+          fi
