@@ -28,9 +28,8 @@ Before using the client, end users need an Oura developer application:
 1. Create an OAuth application in the Oura developer portal.
 2. Copy its client ID and client secret.
 3. Add the callback URL used by your application.
-4. Grant the scopes required by the application. The client requests Oura's
-   standard data scopes by default; custom scopes can be supplied through the
-   lower-level `OuraOAuth2Client` API.
+4. Grant the scopes required by the application. Supply specific scopes through
+   `OuraOAuth2Client`, or omit them to request Oura's default scopes.
 
 The callback URL must match the URL registered with Oura. Authorization and
 token persistence are application responsibilities; use
@@ -105,8 +104,8 @@ metadata = response.metadata
 endpoints return a list of records; direct-object endpoints such as
 `personal_info()` return one dictionary. `model()` validates that payload with
 the endpoint's Pydantic model. It returns a list of model instances for a
-collection and one model instance for a direct object. Model conversion is
-cached on the response, so repeated calls do not revalidate the same payload.
+collection and one model instance for a direct object. Each call validates the
+current raw payload.
 
 `metadata` contains request information such as the endpoint and query
 parameters used. It is useful for logging, auditing, and reproducing a

@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from oura_py.constants import WebhookDataType
+
 
 class OuraModel(BaseModel):
     """Common configuration for API response models."""
@@ -334,25 +336,10 @@ class RingBatteryLevel(OuraModel):
 
 
 class WebhookSubscription(OuraModel):
+    model_config = ConfigDict(use_enum_values=True)
+
     id: str
     callback_url: str
     event_type: Literal["create", "update", "delete"]
-    data_type: Literal[
-        "enhanced_tag",
-        "workout",
-        "session",
-        "sleep",
-        "daily_sleep",
-        "daily_readiness",
-        "daily_activity",
-        "daily_spo2",
-        "sleep_time",
-        "rest_mode_period",
-        "ring_configuration",
-        "daily_stress",
-        "daily_cardiovascular_age",
-        "daily_resilience",
-        "vo2_max",
-        "meal",
-    ]
+    data_type: WebhookDataType
     expiration_time: str

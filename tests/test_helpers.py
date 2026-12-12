@@ -41,8 +41,7 @@ def test_good_get(manager):
         mock_request.return_value = mock_response
 
         result = manager.get("test_endpoint")
-        assert result.data == {"data": "test data"}
-        assert result.status_code == 200
+        assert result == {"data": "test data"}
 
 
 def test_get_request_exception(manager):
@@ -84,14 +83,14 @@ def test_good_post(manager):
         mock_request.return_value = mock_response
 
         result = manager.post("test_endpoint", data={"key": "value"})
-        assert result.data == {"data": "test data"}
+        assert result == {"data": "test data"}
 
 
-def test_list_response_is_wrapped_for_result_model(manager):
+def test_list_response_preserves_json_shape(manager):
     with patch.object(manager._session, "request") as mock_request:
         mock_response = Mock(status_code=200, reason="OK")
         mock_response.json.return_value = [{"id": "subscription-1"}]
         mock_request.return_value = mock_response
 
         result = manager.get("test_endpoint")
-        assert result.data == {"data": [{"id": "subscription-1"}]}
+        assert result == [{"id": "subscription-1"}]

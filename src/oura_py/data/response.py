@@ -1,15 +1,6 @@
-from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
-
-
-@dataclass
-class Result:
-    """Minimal response envelope returned by the HTTP request manager."""
-
-    status_code: int
-    data: Any
 
 
 class OuraResponse[T: BaseModel]:
@@ -23,8 +14,6 @@ class OuraResponse[T: BaseModel]:
         self._model_type = model_type
         self._metadata = metadata or {}
 
-        self._model_cache: T | list[T] | None = None
-
     def raw(self) -> Any:
         return self._data
 
@@ -32,23 +21,9 @@ class OuraResponse[T: BaseModel]:
         if self._model_type is None:
             raise TypeError("No data model defined for this response")
 
-        if self._model_cache is not None:
-            return self._model_cache
-
         if isinstance(self._data, list):
-            self._model_cache = [
-                self._model_type.model_validate(item) for item in self._data
-            ]
-        else:
-            self._model_cache = self._model_type.model_validate(self._data)
-
-        return self._model_cache
-
-    def to_polars(self):
-        raise NotImplementedError("Polars conversion planned for a future release")
-
-    def to_pandas(self):
-        raise NotImplementedError("Pandas conversion planned for a future release")
+            return [self._model_type.model_validate(item) for item in self._data]
+        return self._model_type.model_validate(self._data)
 
     @property
     def metadata(self) -> dict[str, Any]:

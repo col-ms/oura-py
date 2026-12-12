@@ -4,13 +4,6 @@ import pytest
 from pydantic import ValidationError
 
 from oura_py.data import models
-from oura_py.data.response import Result
-
-
-def test_good_result(result_data):
-    result = Result(status_code=result_data["status_code"], data=result_data["data"])
-    assert result.status_code == 200
-    assert result.data == {"key": "value"}
 
 
 def test_good_personal_info(personal_info_data):

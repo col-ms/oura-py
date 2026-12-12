@@ -11,15 +11,6 @@ def disable_network_calls(monkeypatch):
 
 
 @pytest.fixture()
-def result_data():
-    return {
-        "status_code": 200,
-        "message": "OK",
-        "data": {"key": "value"},
-    }
-
-
-@pytest.fixture()
 def personal_info_data():
     return {
         "id": "12345",

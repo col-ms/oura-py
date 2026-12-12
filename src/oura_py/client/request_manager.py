@@ -1,5 +1,5 @@
 import logging
-from typing import cast
+from typing import Any, cast
 
 import requests
 from requests_oauthlib import OAuth2Session
@@ -7,7 +7,6 @@ from requests_oauthlib import OAuth2Session
 from oura_py.auth.types import OAuthToken, TokenUpdater
 from oura_py.constants import BASE_URL, PATH, TOKEN_URL, VERSION
 from oura_py.data.exceptions import OuraPyException
-from oura_py.data.response import Result
 
 
 class RequestManager:
@@ -52,7 +51,7 @@ class RequestManager:
         endpoint: str,
         params: dict | None = None,
         headers: dict[str, str] | None = None,
-    ) -> Result:
+    ) -> Any:
         """Send a GET request to the specified endpoint."""
         return self._request(
             method="GET", endpoint=endpoint, params=params, headers=headers
@@ -64,7 +63,7 @@ class RequestManager:
         params: dict | None = None,
         data: dict | None = None,
         headers: dict[str, str] | None = None,
-    ) -> Result:
+    ) -> Any:
         """Send a POST request to the specified endpoint."""
         return self._request(
             method="POST", endpoint=endpoint, params=params, data=data, headers=headers
@@ -75,13 +74,13 @@ class RequestManager:
         endpoint: str,
         data: dict | None = None,
         headers: dict[str, str] | None = None,
-    ) -> Result:
+    ) -> Any:
         """Send a PUT request to the specified endpoint."""
         return self._request(
             method="PUT", endpoint=endpoint, data=data, headers=headers
         )
 
-    def delete(self, endpoint: str, headers: dict[str, str] | None = None) -> Result:
+    def delete(self, endpoint: str, headers: dict[str, str] | None = None) -> Any:
         """Send a DELETE request to an API endpoint."""
         return self._request(method="DELETE", endpoint=endpoint, headers=headers)
 
@@ -92,7 +91,7 @@ class RequestManager:
         params: dict | None = None,
         data: dict | None = None,
         headers: dict[str, str] | None = None,
-    ) -> Result:
+    ) -> Any:
         """Send a request and return its decoded response."""
         url = (
             f"{self._version_url}/{endpoint[3:]}"
@@ -119,13 +118,8 @@ class RequestManager:
                 data_out = response.json()
             except ValueError as e:
                 raise OuraPyException("Bad JSON in response") from e
-        # Result currently models payloads as dictionaries. Some Oura
-        # endpoints, including webhook subscription listing, return a
-        # top-level JSON array, so preserve that payload under ``data``.
-        if not isinstance(data_out, dict):
-            data_out = {"data": data_out}
         if response.ok:
-            return Result(status_code=response.status_code, data=data_out)
+            return data_out
         detail = data_out.get("detail") if isinstance(data_out, dict) else None
         error_message = f"{response.status_code}: {response.reason}"
         if detail:

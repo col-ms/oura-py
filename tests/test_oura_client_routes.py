@@ -4,7 +4,6 @@ import pytest
 
 from oura_py.client.oura_client import OuraClient
 from oura_py.constants import WebhookDataType
-from oura_py.data.response import Result
 
 
 def make_client() -> OuraClient:
@@ -17,7 +16,7 @@ def make_client() -> OuraClient:
 
 def test_daily_cardiovascular_age_uses_query_pagination():
     client = make_client()
-    client._manager.get = Mock(return_value=Result(status_code=200, data={}))
+    client._manager.get = Mock(return_value={})
 
     client.daily_cardiovascular_age(
         start_date="2025-01-01",
@@ -39,7 +38,7 @@ def test_daily_cardiovascular_age_uses_query_pagination():
 
 def test_daily_cardiovascular_age_passes_document_id_as_path_parameter():
     client = make_client()
-    client._manager.get = Mock(return_value=Result(status_code=200, data={}))
+    client._manager.get = Mock(return_value={})
 
     client.daily_cardiovascular_age(
         start_date="2025-01-01", end_date="2025-01-02", document_id="record-1"
@@ -60,12 +59,7 @@ def test_document_id_cannot_be_combined_with_next_token():
 
 def test_heartrate_uses_datetime_parameters():
     client = make_client()
-    client._manager.get = Mock(
-        return_value=Result(
-            status_code=200,
-            data={"next_token": None, "data": []},
-        )
-    )
+    client._manager.get = Mock(return_value={"next_token": None, "data": []})
 
     client.heartrate(
         start_datetime="2025-01-01T00:00:00Z",
@@ -89,9 +83,7 @@ def test_heartrate_uses_datetime_parameters():
 
 def test_heartrate_defaults_to_datetime_parameters():
     client = make_client()
-    client._manager.get = Mock(
-        return_value=Result(200, {"next_token": None, "data": []})
-    )
+    client._manager.get = Mock(return_value={"next_token": None, "data": []})
 
     client.heartrate()
 
@@ -103,10 +95,10 @@ def test_heartrate_defaults_to_datetime_parameters():
 
 def test_webhook_routes_use_version_root():
     client = make_client()
-    client._manager.get = Mock(return_value=Result(status_code=200, data={"data": []}))
-    client._manager.post = Mock(return_value=Result(status_code=201, data={}))
-    client._manager.put = Mock(return_value=Result(status_code=200, data={}))
-    client._manager.delete = Mock(return_value=Result(status_code=204, data={}))
+    client._manager.get = Mock(return_value={"data": []})
+    client._manager.post = Mock(return_value={})
+    client._manager.put = Mock(return_value={})
+    client._manager.delete = Mock(return_value={})
     headers = {
         "x-client-id": "client_id",
         "x-client-secret": "client_secret",
@@ -144,3 +136,45 @@ def test_webhook_routes_use_version_root():
     client._manager.delete.assert_called_once_with(
         endpoint="../webhook/subscription/sub-1", headers=headers
     )
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_webhook_list_preserves_subscriptions_and_validates_tag(wrapped):
+    client = make_client()
+    subscription = {
+        "id": "sub-1",
+        "callback_url": "https://example.test",
+        "event_type": "create",
+        "data_type": "tag",
+        "expiration_time": "2026-12-31T00:00:00Z",
+    }
+    payload = [subscription]
+    client._manager.get = Mock(return_value={"data": payload} if wrapped else payload)
+    response = client.list_webhook_subscriptions()
+    assert response.raw() == payload
+    models = response.model()
+    assert isinstance(models, list)
+    assert models[0].data_type == "tag"
+
+
+def test_create_tag_subscription():
+    client = make_client()
+    client._manager.post = Mock(return_value={})
+    client.create_webhook_subscription({"data_type": "tag"})
+    assert client._manager.post.call_args.kwargs["data"] == {"data_type": "tag"}
+
+
+def test_paginated_collection_and_direct_response():
+    client = make_client()
+    client._manager.get = Mock(
+        side_effect=[
+            {"data": [{"id": "one"}], "next_token": "next"},
+            {"data": [{"id": "two"}], "next_token": None},
+            {"id": "one"},
+        ]
+    )
+    assert client.daily_sleep().raw() == [{"id": "one"}, {"id": "two"}]
+    assert (
+        client._manager.get.call_args_list[1].kwargs["params"]["next_token"] == "next"
+    )
+    assert client.daily_sleep(document_id="one").raw() == {"id": "one"}

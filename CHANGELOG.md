@@ -4,6 +4,9 @@
 
 ### Breaking changes
 
+- Removed the unused `SCOPE` constant, internal `Result` envelope, and
+  unimplemented dataframe conversion methods. Response model conversion no
+  longer caches the result.
 - Simplified authentication ownership:
   - `OuraClient` now requires an application-supplied OAuth token.
   - Token acquisition, persistence, and user association belong to the consuming application.
@@ -29,8 +32,7 @@
 ### HTTP and responses
 
 - Simplified `RequestManager` request and response handling.
-- Reduced `Result` to the fields used by the client: `status_code` and `data`.
-- Removed recursive JSON payload validation from `Result`.
+- Removed the internal response envelope and return decoded payloads directly.
 - Preserved request error translation, API error details, empty responses, and
   top-level array handling.
 

@@ -50,18 +50,9 @@ def test_model_representation(oura_response_data):
     assert model[0].contributors.total_sleep == 95
 
 
-def test_dataframe_representation(oura_response_data):
-
-    with pytest.raises(NotImplementedError):
-        oura_response_data.to_polars()
-
-    with pytest.raises(NotImplementedError):
-        oura_response_data.to_pandas()
-
-
-def test_model_caching(oura_response_data):
-
+def test_model_reflects_changes_to_raw_data(oura_response_data):
     first = oura_response_data.model()
+    oura_response_data.raw()[0]["score"] = 90
     second = oura_response_data.model()
-
-    assert first is second
+    assert first[0].score == 85
+    assert second[0].score == 90

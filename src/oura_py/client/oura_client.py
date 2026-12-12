@@ -147,7 +147,7 @@ class OuraClient:
             endpoint=WEBHOOK_PATH, headers=self._webhook_headers()
         )
         return OuraResponse(
-            data=result.data.get("data", []),
+            data=result.get("data", []) if isinstance(result, dict) else result,
             model_type=models.WebhookSubscription,
             metadata={"endpoint": WEBHOOK_PATH},
         )
@@ -160,7 +160,7 @@ class OuraClient:
             f"{WEBHOOK_PATH}/{subscription_id}", headers=self._webhook_headers()
         )
         return OuraResponse(
-            data=result.data,
+            data=result,
             model_type=models.WebhookSubscription,
             metadata={"endpoint": f"{WEBHOOK_PATH}/{subscription_id}"},
         )
@@ -181,7 +181,7 @@ class OuraClient:
             endpoint=WEBHOOK_PATH, data=payload, headers=self._webhook_headers()
         )
         return OuraResponse(
-            data=result.data,
+            data=result,
             model_type=models.WebhookSubscription,
             metadata={"endpoint": WEBHOOK_PATH, "data": payload},
         )
@@ -196,7 +196,7 @@ class OuraClient:
             headers=self._webhook_headers(),
         )
         return OuraResponse(
-            data=result.data,
+            data=result,
             model_type=models.WebhookSubscription,
             metadata={"endpoint": f"{WEBHOOK_PATH}/{subscription_id}", "data": data},
         )
@@ -210,7 +210,7 @@ class OuraClient:
             headers=self._webhook_headers(),
         )
         return OuraResponse(
-            data=result.data,
+            data=result,
             model_type=models.WebhookSubscription,
             metadata={"endpoint": f"{WEBHOOK_PATH}/renew/{subscription_id}"},
         )
@@ -244,8 +244,7 @@ class OuraClient:
             if next_token is not None:
                 params["next_token"] = next_token
 
-            result = self._manager.get(endpoint, params=params)
-            data = result.data
+            data = self._manager.get(endpoint, params=params)
             records.extend(data.get("data", []))
             next_token = data.get("next_token")
 
@@ -264,7 +263,7 @@ class OuraClient:
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         params = self._compact_params(**kwargs)
         result = self._manager.get(endpoint, params=params)
-        return result.data, {"endpoint": endpoint, "params": params}
+        return result, {"endpoint": endpoint, "params": params}
 
     def _webhook_headers(self) -> dict[str, str]:
         if not self._client_secret:
